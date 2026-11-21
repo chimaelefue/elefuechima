@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chima Elefue — Software Engineer",
+  title: "Chima Elefue - Software Engineer",
   description:
     "Software engineer and data annotator. I build Enterprise and SaaS products.",
   authors: [{ name: "Elefue Chima Rosemary" }],
