@@ -1,7 +1,18 @@
-'use client';
+"use client";
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { HiMenu, HiOutlineX } from "react-icons/hi";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { shell } from "./Frame";
+import { portfolioData } from "@/data/portfolio";
+import { Button, ButtonLink } from "./Button";
+
+const navItems = [
+  { id: "work", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "stack", label: "Stack" },
+  { id: "contact", label: "Contact" },
+];
 
 interface NavigationProps {
   mobileMenuOpen: boolean;
@@ -9,141 +20,111 @@ interface NavigationProps {
 }
 
 export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }: NavigationProps) {
-  const navItems = ['Home', 'About', 'Projects', 'Experience', 'Skills', 'Education', 'Contact'];
+  const [active, setActive] = useState("");
 
-  const menuVariants = {
-    hidden: { opacity: 0, y: -20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.3 },
-    },
-    exit: {
-      opacity: 0,
-      y: -20,
-      transition: { duration: 0.3 },
-    },
-  };
+  useEffect(() => {
+    const nodes = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((node): node is HTMLElement => node !== null);
 
-  const mobileMenuVariants = {
-    hidden: { opacity: 0, y: -10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.3,
-        staggerChildren: 0.05,
-        delayChildren: 0.1,
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target.id) setActive(visible.target.id);
       },
-    },
-    exit: {
-      opacity: 0,
-      y: -10,
-      transition: { duration: 0.2 },
-    },
-  };
+      { rootMargin: "-30% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] }
+    );
 
-  const mobileMenuItemVariants = {
-    hidden: { opacity: 0, x: -20 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.3 },
-    },
-  };
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileMenuOpen]);
 
   return (
-    <nav className="fixed top-0 w-full bg-charcoal-dark/80 backdrop-blur-md z-50 border-b border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <motion.div
-            className="text-2xl font-bold text-blue-400/70 hover:text-blue-400 transition-colors cursor-pointer"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 10 }}
-          >
-            CE.
-          </motion.div>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-md">
+      <div className={`${shell} flex h-14 items-center justify-between`}>
+        <a
+          href="#home"
+          aria-label="Home"
+          className="inline-flex size-9 items-center justify-center rounded-full border border-paper bg-paper text-[11px] font-medium tracking-wide text-ink transition-colors hover:bg-transparent hover:text-paper"
+        >
+          CE
+        </a>
 
-          {/* Desktop Menu */}
-          <motion.div
-            className="hidden md:flex space-x-8"
-            variants={menuVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {navItems.map((item, index) => (
-              <motion.a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="relative group"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.05 }}
-                whileHover={{ color: 'rgba(59, 130, 246, 0.7)' }}
-              >
-                {item}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-400/70 group-hover:w-full transition-all duration-300"></span>
-                <motion.span
-                  className="absolute bottom-0 left-0 h-0.5 bg-blue-400/70"
-                  initial={{ width: 0 }}
-                  whileHover={{ width: '100%' }}
-                  transition={{ duration: 0.3 }}
-                />
-              </motion.a>
-            ))}
-          </motion.div>
-
-          {/* Mobile Menu Button */}
-          <motion.button
-            className="md:hidden text-blue-400/70"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 10 }}
-          >
-            <motion.div
-              animate={{ rotate: mobileMenuOpen ? 90 : 0 }}
-              transition={{ duration: 0.3 }}
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Page">
+          {navItems.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className={`font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                active === item.id ? "text-paper" : "text-muted hover:text-paper"
+              }`}
+              aria-current={active === item.id ? "true" : undefined}
             >
-              {mobileMenuOpen ? <HiOutlineX size={24} /> : <HiMenu size={24} />}
-            </motion.div>
-          </motion.button>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="hidden md:block">
+          <ButtonLink href={`mailto:${portfolioData.email}`} variant="secondary">
+            Email Me
+          </ButtonLink>
+        </div>
+
+        <div className="md:hidden">
+          <Button
+            type="button"
+            variant="secondary"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? "Close" : "Menu"}
+          </Button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            className="md:hidden bg-charcoal-dark/95 backdrop-blur-md border-t border-gray-800"
-            variants={mobileMenuVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
+          <motion.nav
+            id="mobile-nav"
+            className="fixed inset-0 top-14 z-40 flex flex-col justify-between bg-ink px-5 pb-10 pt-8 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            aria-label="Mobile"
           >
-            <div className="px-4 py-4 space-y-3">
-              {navItems.map((item) => (
-                <motion.a
-                  key={item}
-                  href={`#${item.toLowerCase()}`}
-                  className="block py-2"
-                  variants={mobileMenuItemVariants}
-                  whileHover={{
-                    x: 10,
-                    color: 'rgba(59, 130, 246, 0.7)',
-                  }}
-                  whileTap={{ scale: 0.95 }}
+            <div>
+              {navItems.map((item, index) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className="flex items-baseline justify-between border-b border-line py-4"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {item}
-                </motion.a>
+                  <span className="text-3xl tracking-[-0.03em]">{item.label}</span>
+                  <span className="font-mono text-[11px] text-faint">{String(index + 1).padStart(2, "0")}</span>
+                </a>
               ))}
             </div>
-          </motion.div>
+            <ButtonLink href={`mailto:${portfolioData.email}`} variant="secondary">
+              Email
+            </ButtonLink>
+          </motion.nav>
         )}
       </AnimatePresence>
-    </nav>
+    </header>
   );
 }

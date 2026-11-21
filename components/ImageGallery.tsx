@@ -1,57 +1,63 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
+import { useEffect } from "react";
+import Image from "next/image";
 
 interface ImageGalleryProps {
   images: string[];
+  title: string;
   currentIndex: number;
   setCurrentIndex: (index: number) => void;
 }
 
-export default function ImageGallery({ images, currentIndex, setCurrentIndex }: ImageGalleryProps) {
-  return (
-    <motion.div
-      className="mb-8"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: 0.2 }}
-    >
-      <div className="relative h-96 rounded-2xl overflow-hidden mb-4 group">
-        <motion.img
-          key={currentIndex}
-          src={images[currentIndex]}
-          alt={`Project image ${currentIndex + 1}`}
-          className="w-full h-full object-cover"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          whileHover={{ scale: 1.05 }}
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-charcoal-dark/80 to-transparent"></div>
-      </div>
+export default function ImageGallery({ images, title, currentIndex, setCurrentIndex }: ImageGalleryProps) {
+  useEffect(() => {
+    if (images.length < 2) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") setCurrentIndex((currentIndex + 1) % images.length);
+      if (event.key === "ArrowLeft") setCurrentIndex((currentIndex - 1 + images.length) % images.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [currentIndex, images.length, setCurrentIndex]);
 
-      <motion.div
-        className="flex gap-4 overflow-x-auto pb-2"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.3 }}
-      >
-        {images.map((img, index) => (
-          <motion.button
-            key={index}
-            onClick={() => setCurrentIndex(index)}
-            className={`shrink-0 w-24 h-24 rounded-lg overflow-hidden ${
-              currentIndex === index ? 'ring-2 ring-blue-400' : 'opacity-50 hover:opacity-100'
-            }`}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            animate={currentIndex === index ? { scale: 1.05 } : { scale: 1 }}
-            transition={{ duration: 0.3 }}
-          >
-            <img src={img} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
-          </motion.button>
-        ))}
-      </motion.div>
-    </motion.div>
+  if (images.length === 0) return null;
+
+  const label = `${String(currentIndex + 1).padStart(2, "0")} / ${String(images.length).padStart(2, "0")}`;
+
+  return (
+    <figure className="my-6">
+      <div className="overflow-hidden rounded-md border border-line bg-surface">
+        <Image
+          key={images[currentIndex]}
+          src={images[currentIndex]}
+          alt={`${title}, view ${currentIndex + 1}`}
+          width={1600}
+          height={1000}
+          sizes="(min-width: 1120px) 1120px, 100vw"
+          className="h-auto w-full"
+          priority
+        />
+      </div>
+      <figcaption className="mt-4 flex items-center justify-between gap-4">
+        <div className="flex gap-2">
+          {images.map((image, index) => (
+            <button
+              key={image}
+              type="button"
+              onClick={() => setCurrentIndex(index)}
+              aria-label={`Show image ${index + 1}`}
+              aria-current={currentIndex === index}
+              className={`relative h-14 w-20 overflow-hidden rounded-md border bg-surface ${
+                currentIndex === index ? "border-paper" : "border-line opacity-60 hover:opacity-100"
+              }`}
+            >
+              <Image src={image} alt="" fill sizes="80px" className="object-contain" />
+            </button>
+          ))}
+        </div>
+        <p className="font-mono text-[11px] tracking-[0.16em] text-faint">{label}</p>
+      </figcaption>
+    </figure>
   );
 }

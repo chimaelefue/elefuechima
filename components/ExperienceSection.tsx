@@ -1,7 +1,10 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import ExperienceCard from './ExperienceCard';
+import { Education } from "@/data/portfolio";
+import { Frame, Kicker } from "./Frame";
+import ExperienceCard from "./ExperienceCard";
+import EducationSection from "./EducationSection";
+import Reveal from "./Reveal";
 
 interface Experience {
   role: string;
@@ -13,45 +16,30 @@ interface Experience {
 
 interface ExperienceSectionProps {
   experience: Experience[];
+  education: Education[];
 }
 
-export default function ExperienceSection({ experience }: ExperienceSectionProps) {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
+export default function ExperienceSection({ experience, education }: ExperienceSectionProps) {
   return (
-    <section id="experience" className="py-20 px-4 relative z-10">
-      <div className="max-w-5xl mx-auto">
-        <motion.h2
-          className="text-4xl md:text-5xl font-bold text-center mb-12 text-blue-400/70"
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true, amount: 0.3 }}
-        >
-          Experience
-        </motion.h2>
+    <Frame id="experience">
+      <Reveal>
+        <Kicker index="03" label="Experience" hint="Where the systems were built, and what changed." />
+      </Reveal>
 
-        <motion.div
-          className="space-y-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-        >
-          {experience.map((job, index) => (
-            <ExperienceCard key={index} job={job} index={index} />
-          ))}
-        </motion.div>
+      <div>
+        {experience.map((job) => (
+          <Reveal key={`${job.company}-${job.period}`}>
+            <ExperienceCard job={job} />
+          </Reveal>
+        ))}
       </div>
-    </section>
+
+      <Reveal className="mt-20">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted/200">Education</p>
+        <div className="mt-6">
+          <EducationSection education={education} />
+        </div>
+      </Reveal>
+    </Frame>
   );
 }

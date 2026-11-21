@@ -1,7 +1,3 @@
-'use client';
-
-import { motion } from 'framer-motion';
-
 interface ProjectFeaturesProps {
   project: {
     features: string[];
@@ -9,53 +5,17 @@ interface ProjectFeaturesProps {
 }
 
 export default function ProjectFeatures({ project }: ProjectFeaturesProps) {
-  const featureVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const featureItemVariants = {
-    hidden: { opacity: 0, x: -10 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.4 },
-    },
-  };
-
   return (
-    <motion.div
-      className="bg-gray-800/30 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50"
-      initial={{ opacity: 0, x: -20 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.6, delay: 0.1 }}
-      viewport={{ once: true, amount: 0.3 }}
-      whileHover={{ borderColor: 'rgba(59, 130, 246, 0.3)' }}
-    >
-      <h2 className="text-2xl font-bold text-blue-400/70 mb-4">Key Features</h2>
-      <motion.ul
-        className="space-y-3"
-        variants={featureVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-      >
+    <div>
+      <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-faint">What I built</h2>
+      <ol className="mt-4 border-t border-line">
         {project.features.map((feature, index) => (
-          <motion.li
-            key={index}
-            className="flex items-start gap-3 text-gray-300"
-            variants={featureItemVariants}
-          >
-            <span className="text-blue-400/70 mt-1 shrink-0">&#9657;</span>
+          <li key={feature} className="grid grid-cols-[2.25rem_1fr] gap-3 border-b border-line py-3 text-sm leading-relaxed">
+            <span className="font-mono text-[11px] text-faint">{String(index + 1).padStart(2, "0")}</span>
             <span>{feature}</span>
-          </motion.li>
+          </li>
         ))}
-      </motion.ul>
-    </motion.div>
+      </ol>
+    </div>
   );
 }

@@ -1,56 +1,73 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import Navigation from './Navigation';
-import HeroSection from './HeroSection';
-import AboutSection from './AboutSection';
-import ProjectsSection from './ProjectsSection';
-import ExperienceSection from './ExperienceSection';
-import SkillsSection from './SkillsSection';
-import Footer from './Footer';
-import BackgroundEffects from './BackgroundEffects';
-import ProjectDetail from './ProjectDetail';
-import { portfolioData } from '@/data/portfolio';
-import EducationSection from './EducationSection';
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import Navigation from "./Navigation";
+import HeroSection from "./HeroSection";
+import AboutSection from "./AboutSection";
+import ProjectsSection from "./ProjectsSection";
+import ExperienceSection from "./ExperienceSection";
+import SkillsSection from "./SkillsSection";
+import Footer from "./Footer";
+import ProjectDetail from "./ProjectDetail";
+import { portfolioData, Project } from "@/data/portfolio";
 
 export default function Portfolio() {
-  const [scrollY, setScrollY] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<typeof portfolioData.projects[0] | null>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
+
+  const openProject = (project: Project) => {
+    lastFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setMobileMenuOpen(false);
+    setSelectedProject(project);
+  };
+
+  const closeProject = () => setSelectedProject(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
+    if (!selectedProject) return;
+    const y = window.scrollY;
+    const previous = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      overflow: document.body.style.overflow,
     };
-
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('mousemove', handleMouseMove);
-
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${y}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.overflow = "hidden";
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
+      document.body.style.position = previous.position;
+      document.body.style.top = previous.top;
+      document.body.style.left = previous.left;
+      document.body.style.right = previous.right;
+      document.body.style.overflow = previous.overflow;
+      window.scrollTo(0, y);
+      lastFocus.current?.focus();
     };
-  }, []);
-
-  if (selectedProject) {
-    return <ProjectDetail project={selectedProject} onClose={() => setSelectedProject(null)} />;
-  }
+  }, [selectedProject]);
 
   return (
-    <div className="min-h-screen bg-charcoal-dark text-soft-white">
-      <BackgroundEffects mousePosition={mousePosition} />
-      <Navigation mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
-      <HeroSection scrollY={scrollY} />
-      <AboutSection />
-      <ProjectsSection projects={portfolioData.projects} onSelectProject={setSelectedProject} />
-      <ExperienceSection experience={portfolioData.experience} />
-      <SkillsSection skills={portfolioData.skills} />
-      <EducationSection education={portfolioData.education} />
-      <Footer />
+    <div className="min-h-screen bg-ink text-paper">
+      <div inert={selectedProject ? true : undefined}>
+        <Navigation mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+        <main>
+          <HeroSection />
+          <ProjectsSection projects={portfolioData.projects} onSelectProject={openProject} />
+          <AboutSection />
+          <ExperienceSection experience={portfolioData.experience} education={portfolioData.education} />
+          <SkillsSection skills={portfolioData.skills} />
+        </main>
+        <Footer />
+      </div>
 
-      
+      <AnimatePresence>
+        {selectedProject ? <ProjectDetail key={selectedProject.title} project={selectedProject} onClose={closeProject} /> : null}
+      </AnimatePresence>
     </div>
   );
 }
