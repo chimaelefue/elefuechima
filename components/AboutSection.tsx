@@ -5,9 +5,9 @@ import Reveal from "./Reveal";
 
 const notes = [
   { term: "Now", detail: "Software Engineer, Crown Interactive" },
-  { term: "Also", detail: "Independent data annotation" },
-  { term: "Focus", detail: "Enterprise and SaaS products" },
-  { term: "Domains", detail: "Enterprise, SaaS, energy, operations" },
+  { term: "Also", detail: "Independent Data Annotation" },
+  { term: "Focus", detail: "Digital Product Development" },
+  { term: "Domains", detail: "Business, Energy, Operations" },
   { term: "Regions", detail: "Nigeria and Kenya" },
 ];
 
@@ -25,17 +25,14 @@ export default function AboutSection() {
       <div className="grid gap-12 lg:grid-cols-12">
         <Reveal className="space-y-6 lg:col-span-7">
           <p className="text-xl leading-relaxed tracking-[-0.02em] md:text-2xl md:leading-snug">
-            I build Enterprise and SaaS products.
+            At Crown Interactive, I build enterprise and SaaS products.
           </p>
           <p className="max-w-xl leading-relaxed text-muted">
-            At Crown Interactive the enterprise products are Gov EAM, Gov ECMS, and Gov InMail.
-            The SaaS products are Customer Order Management and the Logistics Partner Portal.
-            I have also led a solar platform and built internal tools for housing and events.
+          The enterprise products include Gov EAM, Gov ECMS, and Gov InMail, while the SaaS products include Customer Order Management and the Logistics Partner Portal. I've also led the development of a solar platform and built internal tools for housing and events.
           </p>
           <p className="max-w-xl leading-relaxed text-muted">
             Most of the engineering is React and TypeScript, and I have mentored interns on that
-            stack. Outside client work, I annotate data on Luel, CrowdGen by Appen, and Maven by Appen. I listen to audio and correct the
-            transcript, record speech for models to learn from, make motion videos for training,
+            stack. Outside client work, I also work independently as a data annotator across various platforms, including Luel, CrowdGen by Appen, and Maven by Appen. I listen to audio and correct the transcript, record speech for models to learn from, make motion videos for training,
             and label audio.
           </p>
         </Reveal>

@@ -29,7 +29,7 @@ export interface Education {
 export const portfolioData = {
     name: 'Elefue Chima Rosemary',
     title: 'Software Engineer',
-    bio: 'Software engineer and data annotator. I build Enterprise and SaaS products.',
+    bio: 'Software engineer and data annotator. I build digital products across industries and markets.',
     location: 'Lagos, Nigeria',
     email: 'elefuechima@gmail.com',
     phone: '+234 906 576 3853',

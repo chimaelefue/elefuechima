@@ -6,9 +6,9 @@ import { shell } from "./Frame";
 import SocialLinks from "./SocialLinks";
 
 const facts = [
-  { value: "5 yrs", label: "Building interfaces in production" },
-  { value: "6+", label: "Organisations on the enterprise & SaaS platforms" },
-  { value: "60%", label: "Less processing time, at the top end" },
+  { value: "5 yrs", label: "Building software products" },
+  { value: "6+", label: "Organisations using Crown's products" },
+  { value: "Up to 60%", label: "Reduction in processing time" },
 ];
 
 export default function HeroSection() {
@@ -37,7 +37,7 @@ export default function HeroSection() {
               Software Engineer · Data Annotator · Lagos
             </p>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
-              I build Enterprise and SaaS products. Enterprise covers assets, documents, and mail. SaaS covers orders and logistics.
+              I build digital products that serve businesses across industries, business models, and markets.
             </p>
             <SocialLinks className="mt-8" />
           </div>

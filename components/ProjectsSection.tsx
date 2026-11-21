@@ -17,7 +17,7 @@ export default function ProjectsSection({ projects, onSelectProject }: ProjectsS
         <Kicker
           index="01"
           label="Selected work"
-          hint="Enterprise and SaaS products."
+          hint="Products in production."
         />
       </Reveal>
 
