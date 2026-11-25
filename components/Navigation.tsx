@@ -51,8 +51,9 @@ export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }: Naviga
   }, [mobileMenuOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-md">
-      <div className={`${shell} flex h-14 items-center justify-between`}>
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className={`border-b border-line ${mobileMenuOpen ? "bg-ink" : "bg-ink/85 backdrop-blur-md"}`}>
+        <div className={`${shell} flex h-14 items-center justify-between`}>
         <a
           href="#home"
           aria-label="Home"
@@ -93,16 +94,17 @@ export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }: Naviga
             {mobileMenuOpen ? "Close" : "Menu"}
           </Button>
         </div>
+        </div>
       </div>
 
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.nav
             id="mobile-nav"
-            className="fixed inset-0 top-14 z-40 flex flex-col justify-between bg-ink px-5 pb-10 pt-8 md:hidden"
-            initial={{ opacity: 0 }}
+            className="fixed inset-x-0 top-14 z-40 flex h-[calc(100dvh-3.5rem)] flex-col justify-between bg-ink px-5 pb-10 pt-8 md:hidden"
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
             aria-label="Mobile"
           >
